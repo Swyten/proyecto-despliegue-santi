@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.S.E.A. | Tribunal Supremo de Suspensos - Expediente: HUGO</title>
+    <!-- Tailwind CSS para estructura responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron (Cyberpunk/Alerta) y JetBrains Mono (Consola) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <!-- Tone.js para efectos de sonido sintetizados de alerta/sello sin URLs externas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --neon-red: #ff1e42;
+            --dark-red: #800015;
+            --bg-dark: #07070b;
+            --panel-bg: #101018;
+            --amber-alert: #ffaa00;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(255, 30, 66, 0.15) 0%, transparent 60%),
+                linear-gradient(rgba(255, 30, 66, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 30, 66, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+        }
+
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Efecto Scanlines CRT sutil */
+        .scanlines::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 50;
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* Cinta superior de peligro */
+        .hazard-tape {
+            background: repeating-linear-gradient(
+                -45deg,
+                #ff1e42,
+                #ff1e42 15px,
+                #111116 15px,
+                #111116 30px
+            );
+        }
+
+        /* Sacudida de pantalla al suspender */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-6px, -4px) rotate(-0.6deg); }
+            30% { transform: translate(6px, 3px) rotate(0.6deg); }
+            45% { transform: translate(-5px, 4px) rotate(-0.4deg); }
+            60% { transform: translate(5px, -3px) rotate(0.4deg); }
+            75% { transform: translate(-3px, 2px) rotate(-0.2deg); }
+        }
+
+        .shake-active {
+            animation: screenShake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Brillo Neón */
+        .neon-box {
+            box-shadow: 0 0 15px rgba(255, 30, 66, 0.35), inset 0 0 10px rgba(255, 30, 66, 0.15);
+            border: 1px solid rgba(255, 30, 66, 0.6);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 8px rgba(255, 30, 66, 0.8), 0 0 20px rgba(255, 30, 66, 0.4);
+        }
+
+        /* =========================================================
+           ESTILOS DE LA COLECCIÓN DE BOTONES "SUSPENDER A HUGO"
+           ========================================================= */
+
+        /* 1. Botón Gigante Nuclear Central */
+        .btn-nuclear {
+            background: radial-gradient(circle at 30% 30%, #ff4d6d, #c90024 70%, #6b0013 100%);
+            box-shadow: 
+                0 12px 0 #4a000d,
+                0 20px 35px rgba(255, 30, 66, 0.65),
+                inset 0 4px 10px rgba(255, 255, 255, 0.4);
+            transition: all 0.08s ease;
+        }
+        .btn-nuclear:hover {
+            filter: brightness(1.12);
+            box-shadow: 
+                0 12px 0 #4a000d,
+                0 25px 50px rgba(255, 30, 66, 0.9),
+                inset 0 4px 14px rgba(255, 255, 255, 0.6);
+        }
+        .btn-nuclear:active {
+            transform: translateY(10px);
+            box-shadow: 
+                0 2px 0 #4a000d,
+                0 8px 20px rgba(255, 30, 66, 0.8);
+        }
+
+        /* 2. Botón 3D Retro Arcade */
+        .btn-3d-arcade {
+            background: #ff1e42;
+            box-shadow: 0 6px 0 #8a0017, 0 10px 15px rgba(0,0,0,0.6);
+            transition: all 0.1s;
+        }
+        .btn-3d-arcade:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #8a0017;
+        }
+
+        /* 3. Botón Neón Cyberpunk Wireframe */
+        .btn-cyber-neon {
+            background: rgba(255, 30, 66, 0.08);
+            border: 2px solid #ff1e42;
+            color: #ff1e42;
+            box-shadow: 0 0 12px rgba(255, 30, 66, 0.4), inset 0 0 12px rgba(255, 30, 66, 0.2);
+            transition: all 0.2s;
+        }
+        .btn-cyber-neon:hover {
+            background: #ff1e42;
+            color: #ffffff;
+            box-shadow: 0 0 25px #ff1e42;
+        }
+
+        /* 4. Botón Alerta Máxima Pulsante */
+        @keyframes pulseAlert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 30, 66, 0.8); }
+            50% { box-shadow: 0 0 0 12px rgba(255, 30, 66, 0); }
+        }
+        .btn-pulse-alert {
+            background: linear-gradient(135deg, #b8001f, #ff1e42);
+            animation: pulseAlert 1.5s infinite;
+        }
+
+        /* 5. Botón Burocrático Sello Oficial */
+        .btn-bureaucratic {
+            background: #1c1c26;
+            border: 2px dashed #ff4d6d;
+            color: #ff8095;
+            transition: all 0.15s;
+        }
+        .btn-bureaucratic:hover {
+            background: #2b1218;
+            border-style: solid;
+            color: #fff;
+        }
+
+        /* 6. Botón Doble Tirabuzón (Gira al pasar el ratón) */
+        .btn-flip:hover {
+            transform: rotate(-3deg) scale(1.05);
+            background: linear-gradient(90deg, #ff1e42, #ff7b00);
+        }
+
+        /* 7. Botón Glitch */
+        .btn-glitch {
+            background: #12121a;
+            border-left: 5px solid #ff1e42;
+            border-right: 5px solid #00f0ff;
+            position: relative;
+        }
+        .btn-glitch:hover {
+            text-shadow: 2px 0 #00f0ff, -2px 0 #ff1e42;
+            background: #1e1218;
+        }
+
+        /* 8. Botón Septiembre / Verano */
+        .btn-september {
+            background: linear-gradient(135deg, #ff5100, #d90429);
+            border: 1px solid #ffb703;
+        }
+
+        /* 9. Botón Minimalista Frío */
+        .btn-cold {
+            background: #ffffff;
+            color: #07070b;
+            font-weight: 900;
+            transition: all 0.15s;
+        }
+        .btn-cold:hover {
+            background: #ff1e42;
+            color: #ffffff;
+        }
+
+        /* 10. Botón Peligro Rayado */
+        .btn-hazard {
+            background: repeating-linear-gradient(
+                45deg,
+                #22050a,
+                #22050a 10px,
+                #470813 10px,
+                #470813 20px
+            );
+            border: 2px solid #ff1e42;
+        }
+        .btn-hazard:hover {
+            background: #ff1e42;
+        }
+
+        /* Partículas flotantes de "0.0" y "SUSPENSO" */
+        @keyframes floatUpAndFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.6) rotate(var(--rot));
+            }
+            40% {
+                opacity: 1;
+                transform: translate(calc(-50% + var(--dx)), calc(-50% - 70px)) scale(1.25) rotate(var(--rot));
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--dx) * 1.6), calc(-50% - 160px)) scale(0.9) rotate(var(--rot));
+            }
+        }
+
+        .floating-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            font-weight: 900;
+            user-select: none;
+            animation: floatUpAndFade 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Sello gigante central de impacto */
+        @keyframes stampSlam {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(3) rotate(-18deg);
+            }
+            25% {
+                opacity: 0.95;
+                transform: translate(-50%, -50%) scale(1) rotate(-12deg);
+            }
+            80% {
+                opacity: 0.85;
+                transform: translate(-50%, -50%) scale(1.02) rotate(-12deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.1) rotate(-12deg);
+            }
+        }
+
+        .stamp-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            pointer-events: none;
+            z-index: 90;
+            border: 6px solid #ff1e42;
+            color: #ff1e42;
+            padding: 0.5rem 2rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            background: rgba(7, 7, 11, 0.75);
+            box-shadow: 0 0 30px rgba(255, 30, 66, 0.6);
+            animation: stampSlam 0.9s ease-out forwards;
+        }
+
+        /* Scrollbar personalizada para el log */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0b12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff1e42;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="scanlines min-h-screen flex flex-col justify-between selection:bg-rose-600 selection:text-white">
+
+    <!-- Cinta Superior de Alerta -->
+    <div class="hazard-tape h-3 w-full"></div>
+
+    <!-- Cabecera Oficial del Tribunal -->
+    <header class="border-b border-rose-900/60 bg-[#0b0b12]/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-rose-600/20 border border-rose-500 flex items-center justify-center text-rose-500 animate-pulse">
+                    <!-- Icono SVG Alerta -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono-code uppercase tracking-widest bg-rose-600 text-white px-2 py-0.5 rounded font-bold">ALERTA MÁXIMA</span>
+                        <span class="text-xs font-mono-code text-rose-400">EXPEDIENTE #HUGO-000</span>
+                    </div>
+                    <h1 class="font-cyber text-lg sm:text-xl font-black tracking-wider text-white">
+                        TRIBUNAL SUPREMO DE SUSPENSOS
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Controles de Audio y Botón en Cabecera -->
+            <div class="flex items-center gap-3">
+                <button id="soundToggle" class="text-xs font-mono-code px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-900/80 text-zinc-300 hover:border-rose-500 hover:text-white transition flex items-center gap-2" title="Activar/Desactivar sonidos de alerta">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundLabel">SONIDO: ON</span>
+                </button>
+                <button class="suspend-trigger btn-cyber-neon font-cyber text-xs sm:text-sm font-bold px-4 py-2 rounded-lg uppercase tracking-wider cursor-pointer" data-mode="Ejecución Rápida desde Cabecera">
+                    Suspender a Hugo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main id="mainContainer" class="max-w-7xl mx-auto w-full px-4 py-6 sm:py-8 space-y-8 flex-grow">
+
+        <!-- SECCIÓN 1: TELEMETRÍA DEL EXPEDIENTE DE HUGO -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Panel de Contador Global y Barra de Progreso (8 cols) -->
+            <div class="lg:col-span-8 bg-[#101018] neon-box rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rose-950 pb-4">
+                    <div>
+                        <p class="text-xs font-mono-code text-rose-400 uppercase tracking-widest">Sujeto Evaluado</p>
+                        <h2 class="font-cyber text-2xl sm:text-3xl font-black text-white">HUGO <span class="text-rose-500 text-base font-mono-code font-normal">[Nota media: 0.00]</span></h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-block px-3 py-1 rounded-full bg-rose-950/90 border border-rose-600 text-rose-400 font-mono-code text-xs font-bold animate-pulse">
+                            ● ESTADO: SUSPENSO CRÓNICO
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Contador Gigante -->
+                <div class="my-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-mono-code uppercase text-zinc-400 tracking-widest block mb-1">Total de Suspensos Aplicados a Hugo</span>
+                        <div id="failCounter" class="font-cyber text-5xl sm:text-7xl font-black text-rose-500 neon-text tracking-tight">
+                            0
+                        </div>
+                    </div>
+                    <div class="bg-black/60 border border-rose-900/70 rounded-xl p-4 text-center min-w-[180px]">
+                        <span class="text-[11px] font-mono-code text-zinc-400 block">DIAGNÓSTICO ACADÉMICO</span>
+                        <span id="rankLabel" class="font-cyber text-sm sm:text-base font-bold text-amber-400 mt-1 block">
+                            CATEADO PREVENTIVO
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Barra de Progreso de Nivel de Suspenso (0% a 1000%) -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-end font-mono-code text-xs sm:text-sm">
+                        <span class="text-zinc-300 font-bold">NIVEL DE SUSPENSO DE HUGO</span>
+                        <span class="text-rose-400 font-extrabold"><span id="percentText">0</span>% / 1000% <span class="hidden sm:inline text-zinc-500">(Suspenso Irreversible)</span></span>
+                    </div>
+                    <div class="w-full h-6 bg-zinc-950 rounded-full p-1 border border-rose-900/80 overflow-hidden relative">
+                        <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-rose-700 via-rose-500 to-amber-500 transition-all duration-300 relative" style="width: 2%;">
+                            <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-[10px] font-mono-code text-zinc-500">
+                        <span>0% (Duda razonable)</span>
+                        <span>250% (Septiembre)</span>
+                        <span>500% (Repite curso)</span>
+                        <span>1000% (IRREVERSIBLE)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Derecho: Botón Nuclear Principal de Pánico (4 cols) -->
+            <div class="lg:col-span-4 bg-[#101018] neon-box rounded-2xl p-6 flex flex-col items-center justify-center text-center relative">
+                <span class="text-[11px] font-mono-code text-rose-400 uppercase tracking-widest mb-3 border border-rose-800/60 px-2.5 py-0.5 rounded bg-rose-950/40">
+                    Mecanismo Primario de Cateo
+                </span>
+                
+                <!-- BOTÓN GIGANTE CENTRAL -->
+                <button class="suspend-trigger btn-nuclear w-full py-8 px-6 rounded-2xl font-cyber text-2xl sm:text-3xl font-black text-white uppercase tracking-wider cursor-pointer my-2 select-none" data-mode="BOTÓN NUCLEAR CENTRAL">
+                    Suspender a Hugo
+                </button>
+
+                <p class="text-xs font-mono-code text-zinc-400 mt-4">
+                    Aviso: Pulsar este botón invalida cualquier intento de recuperación de Hugo.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: CONSOLA DE INCIDENCIAS EN TIEMPO REAL + BOTONES DE EMERGENCIA -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Log en Tiempo Real (7 cols) -->
+            <div class="lg:col-span-7 bg-[#0b0b12] border border-zinc-800 rounded-2xl p-5 flex flex-col h-[340px]">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
+                        <h3 class="font-mono-code text-xs sm:text-sm font-bold text-zinc-200 uppercase tracking-wider">
+                            Registro de Infracciones de Hugo (En Vivo)
+                        </h3>
+                    </div>
+                    <button class="suspend-trigger btn-cold text-xs font-cyber px-3 py-1 rounded uppercase cursor-pointer" data-mode="Sanción desde Consola">
+                        Suspender a Hugo
+                    </button>
+                </div>
+
+                <!-- Contenedor de mensajes del log -->
+                <div id="logContainer" class="flex-grow overflow-y-auto space-y-2 font-mono-code text-xs sm:text-sm pr-1">
+                    <div class="p-2.5 rounded-lg bg-rose-950/30 border-l-4 border-rose-500 text-rose-200">
+                        <span class="text-zinc-500">[SISTEMA]</span> Expediente de Hugo abierto. Esperando orden de suspenso...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Botones Tácticos Especiales (5 cols) -->
+            <div class="lg:col-span-5 bg-[#101018] border border-rose-900/50 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                    <h3 class="font-cyber text-base font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                        <span class="text-rose-500">⚡</span> Protocolos Especiales
+                    </h3>
+                    <p class="text-xs text-zinc-400 mt-1">Diferentes vías administrativas, idéntico resultado para Hugo.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <!-- Protocolo 1: Suspenso Express -->
+                    <div class="p-3 rounded-xl bg-black/40 border border-zinc-800 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-bold text-rose-400 uppercase font-mono-code">Vía Express (0.01s)</div>
+                            <div class="text-[11px] text-zinc-400">Sin leer el examen</div>
+                        </div>
+                        <button class="suspend-trigger btn-3d-arcade font-cyber text-xs font-bold text-white px-4 py-2.5 rounded-lg uppercase cursor-pointer shrink-0" data-mode="Suspenso Express sin leer el examen">
+                            Suspender a Hugo
+                        </button>
+                    </div>
+
+                    <!-- Protocolo 2: Doble Tirabuzón -->
+                    <div class="p-3 rounded-xl bg-black/40 border border-zinc-800 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-bold text-amber-400 uppercase font-mono-code">Doble Tirabuzón</div>
+                            <div class="text-[11px] text-zinc-400">Suspenso con pirueta moral</div>
+                        </div>
+                        <button class="suspend-trigger btn-flip bg-rose-600 font-cyber text-xs font-bold text-white px-4 py-2.5 rounded-lg uppercase transition cursor-pointer shrink-0" data-mode="Suspenso con Doble Tirabuzón">
+                            Suspender a Hugo
+                        </button>
+                    </div>
+
+                    <!-- Protocolo 3: Directo a Septiembre -->
+                    <div class="p-3 rounded-xl bg-black/40 border border-zinc-800 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-bold text-orange-400 uppercase font-mono-code">Convocatoria Extra</div>
+                            <div class="text-[11px] text-zinc-400">Adiós vacaciones de verano</div>
+                        </div>
+                        <button class="suspend-trigger btn-september font-cyber text-xs font-bold text-white px-4 py-2.5 rounded-lg uppercase cursor-pointer shrink-0" data-mode="Suspenso Directo a Septiembre">
+                            Suspender a Hugo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: ZONA DE BOTÓN ESQUIVO Y BOTÓN MULTIPLICADOR -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Zona Botón Esquivo (Intenta escapar pero al final se deja pulsar) -->
+            <div class="bg-[#101018] border border-zinc-800 rounded-2xl p-6 relative overflow-hidden min-h-[200px] flex flex-col justify-between">
+                <div>
+                    <span class="text-[10px] font-mono-code bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded uppercase">Simulador de Excusas</span>
+                    <h3 class="font-cyber text-lg font-bold text-white mt-2">Intento de Evasión de Hugo</h3>
+                    <p class="text-xs text-zinc-400 mt-1">Este botón intenta esquivarte como las excusas de Hugo, pero es inútil.</p>
+                </div>
+
+                <div id="evasiveArena" class="relative h-24 w-full mt-4 bg-black/40 rounded-xl border border-dashed border-zinc-700 flex items-center justify-center">
+                    <button id="evasiveBtn" class="suspend-trigger btn-pulse-alert font-cyber text-xs sm:text-sm font-black text-white px-5 py-3 rounded-xl uppercase cursor-pointer transition-all duration-150" data-mode="Cazado tras intentar escapar">
+                        Suspender a Hugo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zona Botón Multiplicador (Clona más botones de Suspender a Hugo) -->
+            <div class="bg-[#101018] border border-zinc-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span class="text-[10px] font-mono-code bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded uppercase">Reproducción Mitótica</span>
+                    <h3 class="font-cyber text-lg font-bold text-white mt-2">Generador de Suspensos en Cadena</h3>
+                    <p class="text-xs text-zinc-400 mt-1">Cada vez que pulsas este botón, se multiplica para que puedas suspenderlo aún más.</p>
+                </div>
+
+                <div id="cloneContainer" class="flex flex-wrap gap-2 mt-4 max-h-36 overflow-y-auto p-2 bg-black/40 rounded-xl border border-zinc-800">
+                    <button id="cloneTriggerBtn" class="suspend-trigger btn-cyber-neon font-cyber text-xs font-bold px-3.5 py-2 rounded-lg uppercase cursor-pointer" data-mode="Suspenso Multiplicador">
+                        Suspender a Hugo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: LA GRAN MATRIZ DE BOTONES (UN MONTÓN DE ESTILOS DISTINTOS) -->
+        <section class="bg-[#101018] neon-box rounded-2xl p-6 sm:p-8 space-y-6">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="text-xs font-mono-code text-rose-500 uppercase tracking-widest font-bold">Arsenal Completo del Tribunal</span>
+                <h2 class="font-cyber text-2xl sm:text-3xl font-black text-white mt-1">PANEL MULTIBOTÓN DE SUSPENSO</h2>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-2">
+                    Selecciona cualquiera de nuestros 16 botones homologados de alta precisión. Todos garantizan exactamente el mismo veredicto.
+                </p>
+            </div>
+
+            <!-- Cuadrícula de 16 botones con diseños variados -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-2">
+                
+                <button class="suspend-trigger btn-3d-arcade py-4 px-4 rounded-xl font-cyber text-sm font-extrabold text-white uppercase cursor-pointer" data-mode="Botón Arcade Clásico">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger btn-cyber-neon py-4 px-4 rounded-xl font-cyber text-sm font-extrabold uppercase cursor-pointer" data-mode="Botón Neón Cyberpunk">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger btn-bureaucratic py-4 px-4 rounded-xl font-mono-code text-sm font-extrabold uppercase cursor-pointer" data-mode="Sello Burocrático Oficial">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger btn-glitch py-4 px-4 rounded-xl font-mono-code text-sm font-extrabold text-white uppercase cursor-pointer" data-mode="Error en la Matrix de Hugo">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger btn-hazard py-4 px-4 rounded-xl font-cyber text-sm font-extrabold text-white uppercase cursor-pointer" data-mode="Zona de Peligro Académico">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger btn-cold py-4 px-4 rounded-xl font-cyber text-sm uppercase cursor-pointer shadow-lg" data-mode="Veredicto Frío y Calculador">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger btn-september py-4 px-4 rounded-xl font-cyber text-sm font-extrabold text-white uppercase cursor-pointer shadow-md" data-mode="Boleto Solo Ida a Septiembre">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger btn-flip bg-gradient-to-r from-rose-700 to-pink-600 py-4 px-4 rounded-xl font-cyber text-sm font-extrabold text-white uppercase transition cursor-pointer" data-mode="Suspenso Acrobático">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger bg-zinc-900 border-2 border-amber-500 text-amber-400 hover:bg-amber-500 hover:text-black py-4 px-4 rounded-xl font-cyber text-sm font-extrabold uppercase transition cursor-pointer" data-mode="Advertencia Ámbar Ignorada">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger bg-gradient-to-b from-red-500 to-red-900 border border-red-400 py-4 px-4 rounded-xl font-cyber text-sm font-extrabold text-white uppercase shadow-inner hover:brightness-110 cursor-pointer" data-mode="Cápsula Roja de Suspenso">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger rounded-full bg-rose-600 hover:bg-rose-500 border-4 border-rose-950 py-4 px-4 font-cyber text-sm font-extrabold text-white uppercase transition transform hover:scale-105 cursor-pointer" data-mode="Botón Redondo de Pánico">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger bg-black border border-rose-500/70 text-rose-500 hover:bg-rose-950 py-4 px-4 rounded-none font-mono-code text-sm font-extrabold uppercase tracking-widest transition cursor-pointer" data-mode="Terminal Root: sudo suspend hugo">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger bg-gradient-to-tr from-purple-900 via-rose-800 to-red-600 py-4 px-4 rounded-2xl font-cyber text-sm font-extrabold text-white uppercase shadow-lg hover:shadow-rose-500/40 transition cursor-pointer" data-mode="Suspenso Cósmico Interdimensional">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger border-2 border-dotted border-rose-400 bg-rose-950/30 hover:bg-rose-600 text-white py-4 px-4 rounded-xl font-cyber text-sm font-extrabold uppercase transition cursor-pointer" data-mode="Recorte Presupuestario de Nota">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger bg-zinc-800 hover:bg-red-600 text-zinc-200 hover:text-white border-b-4 border-red-600 py-4 px-4 rounded-lg font-cyber text-sm font-extrabold uppercase transition cursor-pointer" data-mode="Golpe de Martillo del Tribunal">
+                    Suspender a Hugo
+                </button>
+
+                <button class="suspend-trigger btn-pulse-alert py-4 px-4 rounded-xl font-cyber text-sm font-black text-white uppercase cursor-pointer" data-mode="Alarma Final de Suspenso">
+                    Suspender a Hugo
+                </button>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer con Botones Extra -->
+    <footer class="border-t border-rose-900/50 bg-[#09090f] py-6 px-4 mt-10">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <p class="font-cyber text-xs text-rose-500 font-bold uppercase">Departamento Supremo de Evaluaciones Académicas (D.S.E.A.)</p>
+                <p class="font-mono-code text-[11px] text-zinc-500 mt-0.5">Ningún Hugo fue aprobado durante la elaboración de este portal.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button class="suspend-trigger btn-bureaucratic text-xs font-mono-code font-bold px-4 py-2 rounded-lg uppercase cursor-pointer" data-mode="Suspenso al Cerrar Página">
+                    Suspender a Hugo
+                </button>
+                <button class="suspend-trigger btn-3d-arcade text-xs font-cyber font-bold px-4 py-2 rounded-lg uppercase cursor-pointer" data-mode="Suspenso de Despedida">
+                    Suspender a Hugo
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cinta Inferior de Alerta -->
+    <div class="hazard-tape h-3 w-full"></div>
+
+    <!-- =========================================================
+         LÓGICA INTERACTIVA (CONTADOR, LOGS, CONFETI 0.0 Y SONIDO)
+         ========================================================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Estado global del expediente de Hugo
+            let failCount = 0;
+            let soundEnabled = true;
+            let evadeAttempts = 0;
+            let cloneCount = 1;
+
+            // Referencias al DOM
+            const failCounterEl = document.getElementById('failCounter');
+            const progressBarEl = document.getElementById('progressBar');
+            const percentTextEl = document.getElementById('percentText');
+            const rankLabelEl = document.getElementById('rankLabel');
+            const logContainerEl = document.getElementById('logContainer');
+            const mainContainerEl = document.getElementById('mainContainer');
+            const soundToggleBtn = document.getElementById('soundToggle');
+            const soundIconEl = document.getElementById('soundIcon');
+            const soundLabelEl = document.getElementById('soundLabel');
+            const evasiveBtn = document.getElementById('evasiveBtn');
+            const evasiveArena = document.getElementById('evasiveArena');
+            const cloneTriggerBtn = document.getElementById('cloneTriggerBtn');
+            const cloneContainer = document.getElementById('cloneContainer');
+
+            // Banco de excusas y motivos humorísticos para el log
+            const funnyReasons = [
+                "Falta de ortografía detectada en su propio nombre: -2.5 puntos.",
+                "No entregó a tiempo porque 'se le fue el WiFi': Suspenso directo.",
+                "Excusa no válida: Nota bajada automáticamente a 0.0.",
+                "Miró el reloj durante el examen con actitud sospechosa: Cateado.",
+                "Letra ilegible: El tribunal declara el examen jeroglífico nulo.",
+                "Intentó redondear un 1.2 a un 5.0: Penalización ejemplar.",
+                "Uso abusivo de 'en plan' y 'básicamente' en el desarrollo: 0.0.",
+                "Respuestas copiadas pero mal copiadas: Doble suspenso.",
+                "Faltó a clase el día que explicaron lo que entraba: Nos vemos en septiembre.",
+                "El perro se comió el PDF: Archivo corrupto y alumno suspenso.",
+                "Confundió la fecha del examen con un festivo local: No presentado (0.0).",
+                "Puso 'lo que dijo el profesor' como respuesta: Insuficiente muy deficiente.",
+                "Calculadora sin pilas en examen de cálculo: Suspenso preventivo.",
+                "Gráfico dibujado a mano alzada sin regla: Crimen académico.",
+                "Se quedó dormido en la primera pregunta: Acta cerrada con un rosco."
+            ];
+
+            // Rangos según el porcentaje de suspenso (0% a 1000%)
+            function getAcademicRank(percent) {
+                if (percent < 50) return "CATEADO PREVENTIVO";
+                if (percent < 150) return "SUSPENSO ORDINARIO";
+                if (percent < 300) return "ABONADO A SEPTIEMBRE";
+                if (percent < 500) return "REPETIDOR DE ÉLITE";
+                if (percent < 750) return "LEYENDA DEL 0.0";
+                if (percent < 1000) return "CATASTROFE ACADÉMICA";
+                return "SUSPENSO IRREVERSIBLE (1000%)";
+            }
+
+            // Sintetizador de sonido con Tone.js (golpe de sello + tono grave de alerta)
+            let synth = null;
+            function playSuspendSound() {
+                if (!soundEnabled || typeof Tone === 'undefined') return;
+                try {
+                    if (Tone.context.state !== 'running') {
+                        Tone.start();
+                    }
+                    if (!synth) {
+                        synth = new Tone.MembraneSynth({
+                            pitchDecay: 0.05,
+                            octaves: 4,
+                            oscillator: { type: "sawtooth" },
+                            envelope: { attack: 0.001, decay: 0.25, sustain: 0.01, release: 0.2 }
+                        }).toDestination();
+                        synth.volume.value = -10;
+                    }
+                    const notes = ["C2", "B1", "A1", "G1"];
+                    const randomNote = notes[Math.floor(Math.random() * notes.length)];
+                    synth.triggerAttackRelease(randomNote, "16n");
+                } catch (e) {
+                    // Silenciar si el navegador bloquea el audio antes de interacción
+                }
+            }
+
+            // Alternar sonido
+            soundToggleBtn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                soundIconEl.textContent = soundEnabled ? "🔊" : "🔇";
+                soundLabelEl.textContent = soundEnabled ? "SONIDO: ON" : "SONIDO: OFF";
+            });
+
+            // Crear partículas flotantes de "0.0" y "SUSPENSO" alrededor del clic
+            function spawnConfettiZeros(x, y) {
+                const items = ["0.0", "SUSPENSO", "-10 PTS", "0,00", "CATEADO", "SEPTIEMBRE"];
+                const count = 8;
+
+                for (let i = 0; i < count; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'floating-particle font-cyber';
+                    const text = items[Math.floor(Math.random() * items.length)];
+                    el.textContent = text;
+
+                    // Estilo visual variado entre rojo neón y ámbar
+                    const isZero = text.includes("0");
+                    el.style.color = isZero ? "#ff1e42" : "#ffbe0b";
+                    el.style.fontSize = isZero ? `${Math.floor(Math.random() * 14 + 18)}px` : "13px";
+                    el.style.textShadow = "0 0 10px rgba(255, 30, 66, 0.9)";
+
+                    // Posición inicial en el cursor o centro del botón
+                    el.style.left = `${x}px`;
+                    el.style.top = `${y}px`;
+
+                    // Variables CSS para trayectoria aleatoria
+                    const dx = (Math.random() - 0.5) * 220;
+                    const rot = (Math.random() - 0.5) * 45;
+                    el.style.setProperty('--dx', `${dx}px`);
+                    el.style.setProperty('--rot', `${rot}deg`);
+
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 1150);
+                }
+            }
+
+            // Mostrar gran sello central de impacto cada pocos clics o en botones especiales
+            function showBigStamp() {
+                const existing = document.querySelector('.stamp-overlay');
+                if (existing) existing.remove();
+
+                const stamp = document.createElement('div');
+                stamp.className = 'stamp-overlay text-2xl sm:text-5xl rounded-xl';
+                stamp.textContent = 'SUSPENSO';
+                document.body.appendChild(stamp);
+
+                setTimeout(() => stamp.remove(), 900);
+            }
+
+            // Añadir entrada al log en tiempo real
+            function addLogEntry(mode) {
+                const now = new Date();
+                const timeStr = now.toTimeString().split(' ')[0];
+                const reason = funnyReasons[Math.floor(Math.random() * funnyReasons.length)];
+
+                const entry = document.createElement('div');
+                entry.className = 'p-2.5 rounded-lg bg-zinc-900/90 border-l-4 border-rose-600 text-zinc-200 animate-[fadeIn_0.2s_ease]';
+                entry.innerHTML = `
+                    <div class="flex justify-between items-center text-[10px] text-rose-400 mb-0.5">
+                        <span class="font-bold uppercase">[#${failCount}] ${mode}</span>
+                        <span class="text-zinc-500">${timeStr}</span>
+                    </div>
+                    <div class="text-xs text-zinc-100">${reason}</div>
+                `;
+
+                logContainerEl.prepend(entry);
+
+                // Mantener máximo 35 mensajes para rendimiento óptimo
+                if (logContainerEl.children.length > 35) {
+                    logContainerEl.removeChild(logContainerEl.lastChild);
+                }
+            }
+
+            // Función principal que ejecuta el suspenso a Hugo
+            function executeSuspend(event, buttonEl) {
+                failCount++;
+                failCounterEl.textContent = failCount.toLocaleString('es-ES');
+
+                // Calcular porcentaje (cada clic suma 15%, tope visual en 1000%)
+                const currentPercent = Math.min(1000, failCount * 15);
+                percentTextEl.textContent = currentPercent;
+                
+                // Ancho visual de la barra (mapeando 0-1000% a 2%-100%)
+                const visualWidth = Math.min(100, Math.max(3, (currentPercent / 1000) * 100));
+                progressBarEl.style.width = `${visualWidth}%`;
+                rankLabelEl.textContent = getAcademicRank(currentPercent);
+
+                // Sacudida de pantalla
+                mainContainerEl.classList.remove('shake-active');
+                void mainContainerEl.offsetWidth; // Forzar reflow para reiniciar animación
+                mainContainerEl.classList.add('shake-active');
+
+                // Coordenadas para las partículas
+                let clientX = window.innerWidth / 2;
+                let clientY = window.innerHeight / 2;
+                if (event && event.clientX && event.clientY) {
+                    clientX = event.clientX;
+                    clientY = event.clientY;
+                } else if (buttonEl) {
+                    const rect = buttonEl.getBoundingClientRect();
+                    clientX = rect.left + rect.width / 2;
+                    clientY = rect.top + rect.height / 2;
+                }
+
+                spawnConfettiZeros(clientX, clientY);
+                playSuspendSound();
+
+                // Sello gigante en el primer clic, cada 5 clics o si es el botón nuclear
+                const mode = buttonEl?.dataset?.mode || "Orden Directa";
+                if (failCount === 1 || failCount % 5 === 0 || mode.includes("NUCLEAR")) {
+                    showBigStamp();
+                }
+
+                addLogEntry(mode);
+            }
+
+            // Delegación de eventos para TODOS los botones de "Suspender a Hugo" (incluidos los clonados)
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('.suspend-trigger');
+                if (!btn) return;
+                executeSuspend(e, btn);
+            });
+
+            // Comportamiento del Botón Esquivo (se mueve 3 veces y luego se rinde para ser pulsado)
+            evasiveBtn.addEventListener('mouseenter', () => {
+                if (evadeAttempts < 3) {
+                    evadeAttempts++;
+                    const arenaRect = evasiveArena.getBoundingClientRect();
+                    const btnRect = evasiveBtn.getBoundingClientRect();
+                    const maxX = Math.max(10, arenaRect.width - btnRect.width - 20);
+                    const maxY = Math.max(5, arenaRect.height - btnRect.height - 10);
+
+                    const randX = Math.floor(Math.random() * maxX) - maxX / 2;
+                    const randY = Math.floor(Math.random() * maxY) - maxY / 2;
+
+                    evasiveBtn.style.transform = `translate(${randX}px, ${randY}px)`;
+                } else {
+                    // Se rinde y vuelve al centro listo para suspender a Hugo
+                    evasiveBtn.style.transform = 'translate(0px, 0px)';
+                }
+            });
+
+            // Comportamiento del Botón Multiplicador (clona más botones iguales)
+            cloneTriggerBtn.addEventListener('click', () => {
+                if (cloneCount >= 24) return; // Límite razonable para mantener orden
+                cloneCount++;
+                const newBtn = document.createElement('button');
+                const styles = ['btn-3d-arcade text-white', 'btn-cyber-neon', 'btn-cold', 'btn-september text-white'];
+                const chosenStyle = styles[cloneCount % styles.length];
+
+                newBtn.className = `suspend-trigger ${chosenStyle} font-cyber text-xs font-bold px-3.5 py-2 rounded-lg uppercase cursor-pointer`;
+                newBtn.dataset.mode = `Clon de Suspenso #${cloneCount}`;
+                newBtn.textContent = "Suspender a Hugo";
+                cloneContainer.appendChild(newBtn);
+            });
+        });
+    </script>
+</body>
+</html>
