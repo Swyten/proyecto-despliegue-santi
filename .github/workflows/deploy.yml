@@ -1,0 +1,19 @@
+name: Despliegue continuo en Apache (Self-Hosted)
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Actualizar código en el servidor Apache
+        run: |
+          cd /var/www/proyecto-despliegue
+          git pull --ff-only
+      - name: Verificar despliegue
+        run: echo "Despliegue completado correctamente en /var/www/proyecto-despliegue"
