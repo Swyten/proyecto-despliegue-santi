@@ -43,7 +43,7 @@ La aplicación frontend no requiere fichero .env ni credenciales de API.
 Los parámetros del servidor web se definen en el VirtualHost de Apache (/etc/apache2/sites-available/proyecto-despliegue.conf), escuchando en el puerto 80 (redirección permanente 301) y 443 (HTTPS con certificado SSL/TLS).
 
 6. Estructura de directorios
-
+```
 proyecto-despliegue/
 ├── .github/
 │   └── workflows/
@@ -55,7 +55,7 @@ proyecto-despliegue/
 │   └── mantenimiento.md        # Auditoría de seguridad, logs y copias de seguridad
 ├── index.html                  # Código fuente completo de la aplicación web
 └── README.md                   # Documentación principal del proyecto
-
+```
 
 7. Despliegue y documentación detallada
 
